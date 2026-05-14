@@ -20,7 +20,6 @@ def set_event(req: HttpRequest):
         ]
 
         return render(req, "index.html", {
-            # Обращение к проверенным данным идет строго через словарь cleaned_data
             "event_name": event_form.cleaned_data['name'],
             "date": event_form.cleaned_data['date_field'],
             "emails": emails_list,

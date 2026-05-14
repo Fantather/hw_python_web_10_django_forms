@@ -53,14 +53,12 @@
             });
         }
 
+        // Добавляем input-поля
         const btnAddGuest = document.getElementById('add_guest');
         const container = document.getElementById('guests-container');
-        
-        // Находим скрытое поле TOTAL_FORMS, сгенерированное {{ guest_formset.management_form }}
         const totalFormsInput = document.getElementById('id_form-TOTAL_FORMS');
 
         btnAddGuest.addEventListener('click', function() {
-            // Получаем текущее количество форм
             let currentFormCount = parseInt(totalFormsInput.value);
             
             const row = document.createElement('div');
@@ -68,8 +66,6 @@
             
             const uniqueId = 'id_form-' + currentFormCount + '-emails';
             
-            // КРИТИЧЕСКИ ВАЖНО: Правильный синтаксис переменных внутри обратных кавычек (${...})
-            // Имя поля должно быть form-X-emails, где X - текущий индекс
             row.innerHTML = `
                 <div class="input-field col s8">
                     <input type="email" name="form-${currentFormCount}-emails" class="validate" id="${uniqueId}" required>
@@ -78,8 +74,6 @@
             `;
             
             container.appendChild(row);
-            
-            // КРИТИЧЕСКИ ВАЖНО: Увеличиваем счетчик форм, чтобы Django обработал новое поле
             totalFormsInput.value = currentFormCount + 1;
         });
     });
