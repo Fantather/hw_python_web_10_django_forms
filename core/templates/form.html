@@ -1,0 +1,46 @@
+{% extends "_layout.html" %}
+
+{% block form %}
+<form action="{% url 'set_event' %}" method="POST" class="col s12">
+    {% csrf_token %}
+
+    <div class="row">
+        <!-- Поле названия события -->
+        <div class="input-field col s6">
+            {{ event_form.name }}
+            <label for="{{ event_form.name.id_for_label }}">{{ event_form.name.label }}</label>
+        </div>
+        
+        <!-- Поле даты -->
+        <div class="input-field col s12">
+            {{ event_form.date_field }}
+            <label for="{{ event_form.date_field.id_for_label }}">{{ event_form.date_field.label }}</label>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="input-field col s8">
+            {{ guest_form.emails }}
+            <label for="{{ guest_form.emails.id_for_label }}">{{ guest_form.emails.label }}</label>
+        </div>
+    </div>
+
+    <button type="submit" class="btn">Submit</button>
+</form>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof M !== 'undefined') {
+            // Инициализация поднятия меток для предзаполненных текстовых полей
+            M.updateTextFields();
+
+            // Инициализация календаря Materialize
+            var dateElems = document.querySelectorAll('.datepicker');
+            M.Datepicker.init(dateElems, {
+                format: 'yyyy-mm-dd', // Формат для корректной валидации Django
+                autoClose: true
+            });
+        }
+    });
+</script>
+{% endblock form %}
