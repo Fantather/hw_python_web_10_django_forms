@@ -1,5 +1,5 @@
 from django import forms
-from django.forms import widgets
+from django.forms import widgets, formset_factory
 
 class EventForm(forms.Form):
     name = forms.CharField(label="Event name", widget=widgets.TextInput(attrs={
@@ -10,6 +10,8 @@ class EventForm(forms.Form):
     }))
 
 class GuestForm(forms.Form):
-    emails = forms.EmailField(label="Emails", widget=widgets.EmailInput(attrs={
+    emails = forms.EmailField(label="Email", widget=widgets.EmailInput(attrs={
         "class": "validate"
     }))
+
+GuestFormSet = formset_factory(GuestForm, extra=1)

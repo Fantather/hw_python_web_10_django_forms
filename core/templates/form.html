@@ -4,43 +4,84 @@
 <form action="{% url 'set_event' %}" method="POST" class="col s12">
     {% csrf_token %}
 
+    <h3>Event form</h3>
+
     <div class="row">
-        <!-- Поле названия события -->
         <div class="input-field col s6">
             {{ event_form.name }}
             <label for="{{ event_form.name.id_for_label }}">{{ event_form.name.label }}</label>
         </div>
         
-        <!-- Поле даты -->
         <div class="input-field col s12">
             {{ event_form.date_field }}
             <label for="{{ event_form.date_field.id_for_label }}">{{ event_form.date_field.label }}</label>
         </div>
     </div>
 
-    <div class="row">
-        <div class="input-field col s8">
-            {{ guest_form.emails }}
-            <label for="{{ guest_form.emails.id_for_label }}">{{ guest_form.emails.label }}</label>
+    <h3>Guests</h3>
+    <button type="button" id="add_guest" class="btn">
+        <i class="material-symbols-outlined left">add</i>
+        Add Guest
+    </button>
+
+    {{ guest_formset.management_form }}
+
+    <div id="guests-container">
+        {% for form in guest_formset %}
+        <div class="row guest-row">
+            <div class="input-field col s8">
+                {{ form.emails }}
+                <label for="{{ form.emails.id_for_label }}">{{ form.emails.label }}</label>
+            </div>
         </div>
+        {% endfor %}
     </div>
 
-    <button type="submit" class="btn">Submit</button>
+    <button type="submit" class="btn">
+        Submit
+    </button>
 </form>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         if (typeof M !== 'undefined') {
-            // Инициализация поднятия меток для предзаполненных текстовых полей
             M.updateTextFields();
-
-            // Инициализация календаря Materialize
             var dateElems = document.querySelectorAll('.datepicker');
             M.Datepicker.init(dateElems, {
-                format: 'yyyy-mm-dd', // Формат для корректной валидации Django
+                format: 'yyyy-mm-dd',
                 autoClose: true
             });
         }
+
+        const btnAddGuest = document.getElementById('add_guest');
+        const container = document.getElementById('guests-container');
+        
+        // Находим скрытое поле TOTAL_FORMS, сгенерированное {{ guest_formset.management_form }}
+        const totalFormsInput = document.getElementById('id_form-TOTAL_FORMS');
+
+        btnAddGuest.addEventListener('click', function() {
+            // Получаем текущее количество форм
+            let currentFormCount = parseInt(totalFormsInput.value);
+            
+            const row = document.createElement('div');
+            row.className = 'row guest-row';
+            
+            const uniqueId = 'id_form-' + currentFormCount + '-emails';
+            
+            // КРИТИЧЕСКИ ВАЖНО: Правильный синтаксис переменных внутри обратных кавычек (${...})
+            // Имя поля должно быть form-X-emails, где X - текущий индекс
+            row.innerHTML = `
+                <div class="input-field col s8">
+                    <input type="email" name="form-${currentFormCount}-emails" class="validate" id="${uniqueId}" required>
+                    <label for="${uniqueId}">Email</label>
+                </div>
+            `;
+            
+            container.appendChild(row);
+            
+            // КРИТИЧЕСКИ ВАЖНО: Увеличиваем счетчик форм, чтобы Django обработал новое поле
+            totalFormsInput.value = currentFormCount + 1;
+        });
     });
 </script>
 {% endblock form %}
